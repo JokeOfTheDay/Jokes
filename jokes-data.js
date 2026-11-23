@@ -92,7 +92,7 @@ const jokes = [
 	{
 		date: "2026-11-23",
 		setup: "How many therapistst does it take to change a lightbulb?",
-		punchline: "One, but the lightbuld has to want to change.",
+		punchline: "One, but the lightbulb has to want to change.",
 		explanation: "A spin on the classic lightbulb joke: therapists believe people can only change if they truly want to, so the lightbulb must want to change itself."
 	},
 	{
