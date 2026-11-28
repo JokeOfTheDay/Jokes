@@ -79,7 +79,16 @@
 			<div class="nav-item" id="random-btn">
 				<span class="nav-arrow">&#127922;</span> <span class="nav-label">Random</span>
 			</div>
+			<div class="nav-item" id="search-btn" title="search for text in the previous jokes">
+				<span class="nav-arrow">&#128269;</span> <span class="nav-label">Search</span>
+			</div>
 		</nav>
+
+		<div class="search-panel hidden" id="search-panel">
+			<input type="text" id="search-input" placeholder="Search jokes...">
+			<button id="search-go-btn" title="Search">&#128269;</button>
+			<div id="search-status" class="search-status"></div>
+		</div>
 
 		<div class="share-container">
 			<button id="comment-btn">Comments</button>
