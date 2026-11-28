@@ -14,7 +14,7 @@ export default {
 
 		try {
 			// RATINGS
-			if (url.pathname === '/rating' || url.searchParams.has('date')) {
+			if (url.pathname === '/rating') {
 				if (request.method === 'GET') {
 					const jokeDate = url.searchParams.get('date');
 					if (!jokeDate) {
@@ -87,7 +87,7 @@ export default {
 			}
 
 			// COMMENTS
-			if (url.pathname === '/comment' || url.searchParams.has('joke_date')) {
+			if (url.pathname === '/comment') {
 				if (request.method === 'GET') {
 					const jokeDate = url.searchParams.get('joke_date');
 					if (!jokeDate) {
@@ -155,11 +155,7 @@ export default {
 		} catch (error) {
 			console.error('Error:', error);
 			return new Response(
-				JSON.stringify({
-					error: 'Internal server error',
-					details: error.message,
-					stack: error.stack
-				}),
+				JSON.stringify({ error: 'Internal server error' }),
 				{ status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
 			);
 		}
