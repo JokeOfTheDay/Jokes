@@ -1,4 +1,6 @@
-// Joke contents
+// ----- Cache DOM references used throughout the app -----
+
+// Joke contents// Joke contents
 const setupElement = document.getElementById("setup");
 const punchlineElement = document.getElementById("punchline");
 const punchlineReveal = document.getElementById("punchline-reveal");
@@ -57,6 +59,18 @@ const API = "https://joke-ratings.maartenvanbosbeke.workers.dev";
 
 
 
+//////// HELPERS start
+// Escape user-supplied text before inserting as HTML to prevent XSS
+function escapeHtml(str) {
+	return String(str ?? "")
+		.replace(/&/g, "&amp;")
+		.replace(/</g, "&lt;")
+		.replace(/>/g, "&gt;")
+		.replace(/"/g, "&quot;")
+		.replace(/'/g, "&#39;");
+}
+
+// Build a "YYYY-MM-DD" key from a Date (used to match jokes by day)
 function dateKey(date) {
 	const year = date.getFullYear();
 	const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -64,6 +78,7 @@ function dateKey(date) {
 	return `${year}-${month}-${day}`;
 }
 
+// Human-readable date, e.g. "Monday, November 29, 2026"
 function formatDate(date) {
 	return new Intl.DateTimeFormat("en-US", {
 		weekday: "long",
@@ -72,7 +87,12 @@ function formatDate(date) {
 		year: "numeric"
 	}).format(date);
 }
+//////// HELPERS end
 
+
+
+
+// Only show jokes up to today, newest first (index 0 = today's joke)
 const todayKey = dateKey(new Date());
 const availableJokes = jokes
 	.filter(joke => joke.date <= todayKey)
@@ -80,7 +100,9 @@ const availableJokes = jokes
 
 let currentIndex = 0;
 
-// Get user's stored rating for a joke
+
+//////// RATINGS start
+// Read/write the current user's own rating for a joke in localStorage
 function getUserRating(jokeDate) {
 	const stored = localStorage.getItem(`joke-rating-${jokeDate}`);
 	return stored ? parseFloat(stored) : null;
@@ -91,7 +113,7 @@ function storeUserRating(jokeDate, rating) {
 	localStorage.setItem(`joke-rating-${jokeDate}`, rating);
 }
 
-// Update the star display based on current rating (supports half stars)
+// Paint the star row to reflect a rating, including half-stars
 function updateStarDisplay(rating) {
 	ratingStars.forEach(star => {
 		const starValue = parseInt(star.getAttribute("data-value"));
@@ -107,7 +129,7 @@ function updateStarDisplay(rating) {
 	});
 }
 
-// Fetch and display average rating for a joke
+// Fetch the community average rating from the API and render it
 async function fetchAndDisplayAverageRating(jokeDate) {
 	try {
 		const response = await fetch(`${API}/rating?date=${jokeDate}`);
@@ -127,17 +149,17 @@ async function fetchAndDisplayAverageRating(jokeDate) {
 			`;
 		} else {
 			averageRatingElement.innerHTML = "<div><div class=\"rating-text\">No votes yet</div></div>";
-			updateStarDisplay(null);
+			updateStarDisplay(getUserRating(jokeDate));
+
 		}
 	} catch (error) {
 		console.error("Could not load average rating:", error);
 		averageRatingElement.innerHTML = "<div><div class=\"rating-text\">No votes yet</div></div>";
-		updateStarDisplay(null);
+		updateStarDisplay(getUserRating(jokeDate));
 	}
 }
 
-
-// Submit a rating to the API
+// POST the user's rating, persist locally, then refresh the average
 async function submitRating(jokeDate, rating) {
 	try {
 		const response = await fetch(`${API}/rating`, {
@@ -159,19 +181,21 @@ async function submitRating(jokeDate, rating) {
 		console.error("Could not submit rating:", error);
 	}
 }
+//////// RATINGS end
 
+
+
+
+//////// SHOW JOKES start
+// Render the joke at `index`: text, date, reset reveal state, load ratings,
+// and show/hide prev/next buttons at the list boundaries
 function showJoke(index) {
 	const joke = availableJokes[index];
 	imageClickCount = 0;
 
 	if (joke) {
 		setupElement.textContent = joke.setup;
-
-		if (Array.isArray(joke.image)) {
-			punchlineElement.textContent = joke.punchline;
-		} else {
-			punchlineElement.textContent = joke.punchline;
-		}
+		punchlineElement.textContent = joke.punchline;
 
 		explanationElement.textContent = joke.explanation;
 		dateElement.textContent = formatDate(new Date(`${joke.date}T12:00:00`));
@@ -181,9 +205,10 @@ function showJoke(index) {
 		explanationElement.classList.add("hidden");
 		explanationReveal.classList.remove("hidden");
 
-		updateStarDisplay(null);
+		updateStarDisplay(getUserRating(joke.date));
 		fetchAndDisplayAverageRating(joke.date);
 	}
+
 
 	if (index <= 0) {
 		nextBtn.classList.add("hidden");
@@ -198,7 +223,7 @@ function showJoke(index) {
 	}
 }
 
-// Read ?joke=YYYY-MM-DD from URL and jump to that joke
+// Support ?joke=YYYY-MM-DD deep links to open a specific joke
 const params = new URLSearchParams(window.location.search);
 const requestedDate = params.get("joke");
 if (requestedDate) {
@@ -214,12 +239,14 @@ commentInputSection.classList.add("hidden");
 fetchAndDisplayComments(availableJokes[currentIndex].date);
 
 
+// Reveal punchline: play sound + show image if the joke has one,
+// otherwise just reveal the text and the explanation box
 punchlineReveal.addEventListener("click", () => {
 	const joke = availableJokes[currentIndex];
 
 	if (joke.image) {
 		imageClickCount = 1;
-		dundunduuuun.play();
+		dundunduuuun.play().catch(() => { }); //guard promise rejections
 		punchlineElement.innerHTML = `<img src="${joke.image[0]}" alt="punchline" class="punchline-image fullscreen">`;
 		punchlineReveal.classList.add("hidden");
 		punchlineElement.classList.remove("hidden");
@@ -230,50 +257,46 @@ punchlineReveal.addEventListener("click", () => {
 	}
 });
 
+// Reveal the explanation text
 explanationReveal.addEventListener("click", () => {
 	explanationReveal.classList.add("hidden");
 	explanationElement.classList.remove("hidden");
 });
 
+
+
+// Central navigation: switch joke and refresh comments if the panel is open
+function goToIndex(index) {
+	currentIndex = index;
+	showJoke(currentIndex);
+	if (!commentPanel.classList.contains("hidden")) {
+		fetchAndDisplayComments(availableJokes[currentIndex].date);
+	}
+}
+
+// Note: list is newest-first, so prev/next are inverted vs. index direction
+// older joke (index + 1)
 prevBtn.addEventListener("click", () => {
-	if (currentIndex < availableJokes.length - 1) {
-		currentIndex++;
-		showJoke(currentIndex);
-		if (!commentPanel.classList.contains("hidden")) {
-			fetchAndDisplayComments(availableJokes[currentIndex].date);
-		}
-	}
+	if (currentIndex < availableJokes.length - 1) goToIndex(currentIndex + 1);
 });
 
+// newer joke (index - 1)
 nextBtn.addEventListener("click", () => {
-	if (currentIndex > 0) {
-		currentIndex--;
-		showJoke(currentIndex);
-		if (!commentPanel.classList.contains("hidden")) {
-			fetchAndDisplayComments(availableJokes[currentIndex].date);
-		}
-	}
+	if (currentIndex > 0) goToIndex(currentIndex - 1);
 });
 
+// pick a different random joke
 randomBtn.addEventListener("click", () => {
 	let randomIndex;
 	do {
 		randomIndex = Math.floor(Math.random() * availableJokes.length);
 	} while (randomIndex === currentIndex && availableJokes.length > 1);
-	currentIndex = randomIndex;
-	showJoke(currentIndex);
-	if (!commentPanel.classList.contains("hidden")) {
-		fetchAndDisplayComments(availableJokes[currentIndex].date);
-	}
+	goToIndex(randomIndex);
 });
 
-todayBtn.addEventListener("click", () => {
-	currentIndex = 0;
-	showJoke(currentIndex);
-	if (!commentPanel.classList.contains("hidden")) {
-		fetchAndDisplayComments(availableJokes[currentIndex].date);
-	}
-});
+// jump to today's joke (index 0)
+todayBtn.addEventListener("click", () => goToIndex(0));
+
 
 commentBtn.addEventListener("click", () => {
 	commentInputSection.classList.toggle("hidden");
@@ -283,7 +306,8 @@ commentTextarea.addEventListener("input", () => {
 	commentCharCount.textContent = commentTextarea.value.length;
 });
 
-// Fetch and display comments for current joke
+
+// Load comments for a joke and render them (names/text are HTML-escaped)
 async function fetchAndDisplayComments(jokeDate) {
 	try {
 		const response = await fetch(`${API}/comment?joke_date=${jokeDate}`);
@@ -291,13 +315,15 @@ async function fetchAndDisplayComments(jokeDate) {
 		const commentsList = document.getElementById("comments-list");
 
 		if (data.comments && data.comments.length > 0) {
+			// escape comments (XSS fix)
 			commentsList.innerHTML = data.comments.map(c => `
 				<div class="comment-item">
-					<div class="comment-author">${c.name}</div>
-					<div class="comment-text">${c.comment}</div>
+					<div class="comment-author">${escapeHtml(c.name)}</div>
+					<div class="comment-text">${escapeHtml(c.comment)}</div>
 					<div class="comment-date">${new Date(c.created_at).toLocaleDateString()}</div>
 				</div>
 			`).join("");
+
 		} else {
 			commentsList.innerHTML = '<p class="no-comments">No comments yet</p>';
 		}
@@ -310,7 +336,7 @@ async function fetchAndDisplayComments(jokeDate) {
 
 
 
-
+// Validate inputs, POST the comment, then refresh the list and reset the form
 commentSubmitBtn.addEventListener("click", async () => {
 	const name = commentNameInput.value.trim();
 	const comment = commentTextarea.value.trim();
@@ -373,6 +399,7 @@ document.getElementById("close-comment-btn").addEventListener("click", () => {
 	commentInputSection.classList.add("hidden");
 });
 
+// Copy a shareable deep link to this joke to the clipboard
 shareBtn.addEventListener("click", () => {
 	const joke = availableJokes[currentIndex];
 	const url = `${window.location.origin}${window.location.pathname}?joke=${joke.date}`;
@@ -380,12 +407,15 @@ shareBtn.addEventListener("click", () => {
 	navigator.clipboard.writeText(url).then(() => {
 		shareBtn.textContent = "URL copied to clipboard!";
 		setTimeout(() => shareBtn.textContent = "Share this joke", 3000);
+	}).catch(() => {
+		shareBtn.textContent = "Copy failed";
+		setTimeout(() => shareBtn.textContent = "Share this joke", 3000);
 	});
 });
 
 // Star rating functionality with half-star support
 ratingStars.forEach((star) => {
-	// Hover effect with half-star detection
+	// Hover: detect left/right half of a star to preview half/full ratings
 	star.addEventListener("mousemove", (e) => {
 		const rect = star.getBoundingClientRect();
 		const x = e.clientX - rect.left;
@@ -412,7 +442,7 @@ ratingStars.forEach((star) => {
 	});
 });
 
-// Reset stars to active state when mouse leaves the stars container
+// Leaving the stars restores the user's stored rating
 document.getElementById("rating-stars").addEventListener("mouseleave", () => {
 	const userRating = getUserRating(availableJokes[currentIndex].date);
 	ratingStars.forEach(star => {
@@ -421,7 +451,7 @@ document.getElementById("rating-stars").addEventListener("mouseleave", () => {
 	updateStarDisplay(userRating);
 });
 
-// Click to submit rating
+// Click: compute half/full value from cursor position and submit it
 ratingStars.forEach(star => {
 	star.addEventListener("click", (e) => {
 		const rect = star.getBoundingClientRect();
@@ -440,6 +470,8 @@ ratingStars.forEach(star => {
 	});
 });
 
+// Clicking a fullscreen punchline image swaps to the second image
+// and reveals the explanation box
 document.addEventListener("click", (e) => {
 	const img = e.target;
 	if (img.classList.contains("punchline-image") && img.classList.contains("fullscreen")) {
@@ -450,7 +482,7 @@ document.addEventListener("click", (e) => {
 	}
 });
 
-
+// Ping the counter worker and show the total visitor count
 async function updateVisitorCount() {
 	try {
 		const response = await fetch(
@@ -462,6 +494,7 @@ async function updateVisitorCount() {
 		document.getElementById("visitor-count").textContent = data.count;
 	} catch (error) {
 		console.error("Could not load visitor count:", error);
+		document.getElementById("visitor-count").textContent = "–";
 	}
 }
 
@@ -477,6 +510,8 @@ searchBtn.addEventListener("click", () => {
 	}
 });
 
+// Search setup/punchline/explanation; repeating the same term continues
+// from the last match and wraps around to the top
 function runSearch() {
 	const term = searchInput.value.trim().toLowerCase();
 	if (!term) {
@@ -531,11 +566,16 @@ searchInput.addEventListener("keydown", (e) => {
 		runSearch();
 	}
 });
+//////// SEARCH end
 
 
 
-// CALENDAR
-// CALENDAR
+//////// CALENDAR start
+// Map of available joke dates -> index in availableJokes
+const jokeIndexByDate = {};
+availableJokes.forEach((joke, i) => { jokeIndexByDate[joke.date] = i; });
+
+// Render a month grid; days with jokes are clickable, others disabled
 function buildCalendar() {
 	const year = calendarDate.getFullYear();
 	const month = calendarDate.getMonth();
@@ -545,13 +585,9 @@ function buildCalendar() {
 		year: "numeric"
 	}).format(calendarDate);
 
-	// Map of available joke dates -> index in availableJokes
-	const jokeIndexByDate = {};
-	availableJokes.forEach((joke, i) => {
-		jokeIndexByDate[joke.date] = i;
-	});
 
-	const firstDay = new Date(year, month, 1).getDay();
+	// Convert Sunday=0..Saturday=6 to Monday=0..Sunday=6 to make the week start on monday
+	const firstDay = (new Date(year, month, 1).getDay() + 6) % 7;
 	const daysInMonth = new Date(year, month + 1, 0).getDate();
 
 	calendarGrid.innerHTML = "";
@@ -608,4 +644,6 @@ calendarBtn.addEventListener("click", () => {
 		buildCalendar();
 	}
 });
+
+//////// CALENDAR end
 
