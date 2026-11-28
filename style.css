@@ -538,3 +538,20 @@ header {
 	color: #333;
 	transform: none;
 }
+
+
+/* SEARCH STUFF */
+.search-panel {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	justify-content: center;
+	margin: 10px 0;
+}
+.search-panel input {
+	padding: 6px 10px;
+}
+.search-status {
+	font-size: 0.85em;
+	color: #888;
+}
