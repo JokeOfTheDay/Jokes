@@ -1,18 +1,27 @@
+// Joke contents
 const setupElement = document.getElementById("setup");
 const punchlineElement = document.getElementById("punchline");
 const punchlineReveal = document.getElementById("punchline-reveal");
+
+// Explain
 const explanationElement = document.getElementById("explanation");
 const explanationReveal = document.getElementById("explanation-reveal");
 const explanationBox = document.querySelector(".explanation-box");
+
+// Other buttons
 const dateElement = document.getElementById("date");
 const prevBtn = document.getElementById("prev-btn");
 const nextBtn = document.getElementById("next-btn");
 const randomBtn = document.getElementById("random-btn");
 const todayBtn = document.getElementById("today-btn");
 const shareBtn = document.getElementById("share-btn");
+
+// Rating
 const ratingStars = document.querySelectorAll(".star");
 const averageRatingElement = document.getElementById("average-rating");
-const dundunduuuun = new Audio("sounds/dundunduuuuun.mp4");
+let imageClickCount = 0;
+
+// Comment stuff
 const commentBtn = document.getElementById("comment-btn");
 const commentPanel = document.getElementById("comment-panel");
 const commentNameInput = document.getElementById("comment-name");
@@ -20,10 +29,23 @@ const commentTextarea = document.getElementById("comment-text");
 const commentSubmitBtn = document.getElementById("comment-submit-btn");
 const commentInputSection = document.querySelector(".comment-input-section");
 const commentCharCount = document.getElementById("comment-char-count");
-let imageClickCount = 0;
+
+// Search shizzle 
+const searchBtn = document.getElementById("search-btn");
+const searchPanel = document.getElementById("search-panel");
+const searchInput = document.getElementById("search-input");
+const searchGoBtn = document.getElementById("search-go-btn");
+const searchStatus = document.getElementById("search-status");
+let lastSearchTerm = "";
+let lastMatchIndex = -1;
+
+// one-offs
+const dundunduuuun = new Audio("sounds/dundunduuuuun.mp4");
 
 // Rating and Comment API endpoint
 const API = "https://joke-ratings.maartenvanbosbeke.workers.dev";
+
+
 
 function dateKey(date) {
 	const year = date.getFullYear();
@@ -166,10 +188,21 @@ function showJoke(index) {
 	}
 }
 
+// Read ?joke=YYYY-MM-DD from URL and jump to that joke
+const params = new URLSearchParams(window.location.search);
+const requestedDate = params.get("joke");
+if (requestedDate) {
+	const requestedIndex = availableJokes.findIndex(j => j.date === requestedDate);
+	if (requestedIndex !== -1) {
+		currentIndex = requestedIndex;
+	}
+}
+
 showJoke(currentIndex);
 commentPanel.classList.remove("hidden");
 commentInputSection.classList.add("hidden");
 fetchAndDisplayComments(availableJokes[currentIndex].date);
+
 
 punchlineReveal.addEventListener("click", () => {
 	const joke = availableJokes[currentIndex];
@@ -423,3 +456,68 @@ async function updateVisitorCount() {
 }
 
 updateVisitorCount();
+
+
+
+// SEARCH
+searchBtn.addEventListener("click", () => {
+	searchPanel.classList.toggle("hidden");
+	if (!searchPanel.classList.contains("hidden")) {
+		searchInput.focus();
+	}
+});
+
+function runSearch() {
+	const term = searchInput.value.trim().toLowerCase();
+	if (!term) {
+		return;
+	}
+
+	// Start after the current match when repeating the same search; else from the top.
+	const startFrom = term === lastSearchTerm ? lastMatchIndex + 1 : 0;
+
+	const matches = (joke) =>
+		(joke.setup && joke.setup.toLowerCase().includes(term)) ||
+		(joke.punchline && joke.punchline.toLowerCase().includes(term)) ||
+		(joke.explanation && joke.explanation.toLowerCase().includes(term));
+
+	let foundIndex = -1;
+	for (let i = startFrom; i < availableJokes.length; i++) {
+		if (matches(availableJokes[i])) {
+			foundIndex = i;
+			break;
+		}
+	}
+	// Wrap around if nothing found after the current position.
+	if (foundIndex === -1 && startFrom > 0) {
+		for (let i = 0; i < availableJokes.length; i++) {
+			if (matches(availableJokes[i])) {
+				foundIndex = i;
+				break;
+			}
+		}
+	}
+
+	lastSearchTerm = term;
+
+	if (foundIndex === -1) {
+		lastMatchIndex = -1;
+		searchStatus.textContent = "No jokes found";
+		return;
+	}
+
+	lastMatchIndex = foundIndex;
+	searchStatus.textContent = "";
+	currentIndex = foundIndex;
+	showJoke(currentIndex);
+	if (!commentPanel.classList.contains("hidden")) {
+		fetchAndDisplayComments(availableJokes[currentIndex].date);
+	}
+}
+
+searchGoBtn.addEventListener("click", runSearch);
+searchInput.addEventListener("keydown", (e) => {
+	if (e.key === "Enter") {
+		runSearch();
+	}
+});
