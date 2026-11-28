@@ -79,10 +79,26 @@
 			<div class="nav-item" id="random-btn">
 				<span class="nav-arrow">&#127922;</span> <span class="nav-label">Random</span>
 			</div>
-			<div class="nav-item" id="search-btn" title="search for text in the previous jokes">
+			<div class="nav-item" id="calendar-btn">
+				<span class="nav-arrow">&#128467;</span> <span class="nav-label">Calendar</span>
+			</div>
+			<div class="nav-item" id="search-btn">
 				<span class="nav-arrow">&#128269;</span> <span class="nav-label">Search</span>
 			</div>
 		</nav>
+
+		<div class="calendar-popup hidden" id="calendar-popup">
+			<div class="calendar-header">
+				<button id="calendar-prev-btn" title="Previous month">‹</button>
+				<span id="calendar-title"></span>
+				<button id="calendar-next-btn" title="Next month">›</button>
+				<button id="calendar-close-btn" title="Close">×</button>
+			</div>
+			<div class="calendar-weekdays">
+				<span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+			</div>
+			<div class="calendar-grid" id="calendar-grid"></div>
+		</div>
 
 		<div class="search-panel hidden" id="search-panel">
 			<input type="text" id="search-input" placeholder="Search jokes...">
