@@ -555,3 +555,62 @@ header {
 	font-size: 0.85em;
 	color: #888;
 }
+
+
+
+/* CALENDAR STUFF */
+.calendar-popup {
+	max-width: 320px;
+	margin: 10px auto;
+	padding: 12px;
+	background: #fff;
+	border-radius: 12px;
+	box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+}
+.calendar-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	font-weight: 700;
+	margin-bottom: 8px;
+}
+.calendar-header button {
+	background: none;
+	color: #999;
+	padding: 0 6px;
+	font-size: 1.4rem;
+	line-height: 1;
+}
+.calendar-weekdays,
+.calendar-grid {
+	display: grid;
+	grid-template-columns: repeat(7, 1fr);
+	gap: 4px;
+	text-align: center;
+}
+.calendar-weekdays {
+	font-size: 0.75em;
+	color: #888;
+	margin-bottom: 4px;
+}
+.calendar-day {
+	padding: 6px 0;
+	border-radius: 6px;
+	font-size: 0.9em;
+	color: #bbb;
+}
+.calendar-day.has-joke {
+	font-weight: 700;
+	color: #202124;
+	cursor: pointer;
+}
+.calendar-day.has-joke:hover {
+	background: #fff7d6;
+}
+.calendar-day.disabled {
+	cursor: default;
+}
+.calendar-day.empty {
+	visibility: hidden;
+}
+

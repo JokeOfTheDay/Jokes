@@ -109,9 +109,9 @@ const jokes = [
 	},
 	{
 		date: "2026-11-17",
-		setup: "What's invisible and smells like a hare?",
-		punchline: "A rabbitfart.",
-		explanation: "It's a play on words: a rabbit smells like a hare, and a fart is invisible but smells. 'Rabbitfart' combines the two."
+		setup: "What's invisible and smells like carrots?",
+		punchline: "Rabbit farts.",
+		explanation: "The joke uses absurdist humor - combining the invisible nature of farts with the idea that rabbits eat carrots."
 	},
 	{
 		date: "2026-11-16",
@@ -638,9 +638,9 @@ const jokes = [
 	},
 	{
 		date: "2026-07-22",
-		setup: "What's invisible and smells like carrots?",
-		punchline: "Rabbit farts.",
-		explanation: "The joke uses absurdist humor - combining the invisible nature of farts with the idea that rabbits eat carrots."
+		setup: "What hangs in a tree and yells 'I'm a green apple, I'm a green apple!' ?",
+		punchline: "A colorblind red apple.",
+		explanation: "A colorblind apple can't see that it's red, so it incorrectly thinks it's green."
 	},
 	{
 		date: "2026-07-21",
@@ -653,12 +653,6 @@ const jokes = [
 		setup: "What do you call a bear without ear?",
 		punchline: "B.",
 		explanation: "A pun - if you remove 'ear' from 'bear', you're left with 'b' (the letter)."
-	},
-	{
-		date: "2026-07-19",
-		setup: "What hangs in a tree and yells 'I'm a green apple, I'm a green apple!' ?",
-		punchline: "A colorblind red apple.",
-		explanation: "A colorblind apple can't see that it's red, so it incorrectly thinks it's green."
 	},
 	{
 		date: "2026-07-18",
