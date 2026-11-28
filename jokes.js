@@ -39,6 +39,16 @@ const searchStatus = document.getElementById("search-status");
 let lastSearchTerm = "";
 let lastMatchIndex = -1;
 
+// Calendar history
+const calendarBtn = document.getElementById("calendar-btn");
+const calendarPopup = document.getElementById("calendar-popup");
+const calendarGrid = document.getElementById("calendar-grid");
+const calendarTitle = document.getElementById("calendar-title");
+const calendarCloseBtn = document.getElementById("calendar-close-btn");
+const calendarPrevBtn = document.getElementById("calendar-prev-btn");
+const calendarNextBtn = document.getElementById("calendar-next-btn");
+let calendarDate = new Date(); // month currently shown
+
 // one-offs
 const dundunduuuun = new Audio("sounds/dundunduuuuun.mp4");
 
@@ -521,3 +531,81 @@ searchInput.addEventListener("keydown", (e) => {
 		runSearch();
 	}
 });
+
+
+
+// CALENDAR
+// CALENDAR
+function buildCalendar() {
+	const year = calendarDate.getFullYear();
+	const month = calendarDate.getMonth();
+
+	calendarTitle.textContent = new Intl.DateTimeFormat("en-US", {
+		month: "long",
+		year: "numeric"
+	}).format(calendarDate);
+
+	// Map of available joke dates -> index in availableJokes
+	const jokeIndexByDate = {};
+	availableJokes.forEach((joke, i) => {
+		jokeIndexByDate[joke.date] = i;
+	});
+
+	const firstDay = new Date(year, month, 1).getDay();
+	const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+	calendarGrid.innerHTML = "";
+
+	// Leading blanks
+	for (let i = 0; i < firstDay; i++) {
+		const blank = document.createElement("span");
+		blank.className = "calendar-day empty";
+		calendarGrid.appendChild(blank);
+	}
+
+	for (let day = 1; day <= daysInMonth; day++) {
+		const key = dateKey(new Date(year, month, day));
+		const cell = document.createElement("span");
+		cell.className = "calendar-day";
+		cell.textContent = day;
+
+		if (key in jokeIndexByDate) {
+			cell.classList.add("has-joke");
+			cell.addEventListener("click", () => {
+				currentIndex = jokeIndexByDate[key];
+				showJoke(currentIndex);
+				if (!commentPanel.classList.contains("hidden")) {
+					fetchAndDisplayComments(availableJokes[currentIndex].date);
+				}
+				calendarPopup.classList.add("hidden");
+			});
+		} else {
+			cell.classList.add("disabled");
+		}
+
+		calendarGrid.appendChild(cell);
+	}
+}
+
+calendarCloseBtn.addEventListener("click", () => {
+	calendarPopup.classList.add("hidden");
+});
+
+calendarPrevBtn.addEventListener("click", () => {
+	calendarDate = new Date(calendarDate.getFullYear(), calendarDate.getMonth() - 1, 1);
+	buildCalendar();
+});
+
+calendarNextBtn.addEventListener("click", () => {
+	calendarDate = new Date(calendarDate.getFullYear(), calendarDate.getMonth() + 1, 1);
+	buildCalendar();
+});
+
+calendarBtn.addEventListener("click", () => {
+	calendarPopup.classList.toggle("hidden");
+	if (!calendarPopup.classList.contains("hidden")) {
+		calendarDate = new Date(); // reset to current month on open
+		buildCalendar();
+	}
+});
+
