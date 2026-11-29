@@ -164,11 +164,18 @@ header {
 	flex-direction: column;
 	align-items: center;
 	cursor: pointer;
+	background: none;
+	border: 0;
+	padding: 0;
+	color: inherit;
+	font: inherit;
 }
 
 .nav-item:hover {
 	color: #e67e22;
+	transform: none;
 }
+
 
 .nav-label {
 	font-size: 0.9rem;
@@ -529,7 +536,7 @@ header {
 	height: 24px;
 	line-height: 1;
 	display: flex;
-	align-items: right;
+	align-items: center;
 	justify-content: center;
 }
 
