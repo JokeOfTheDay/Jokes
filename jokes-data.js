@@ -1,6 +1,6 @@
 const jokes = [
 	{
-		date: "2026-12-03",
+		date: "2026-12-08",
 		setup: "Out of jokes again!",
 		punchline: ":(",
 		explanation: "Sad."
