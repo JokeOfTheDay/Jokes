@@ -30,22 +30,22 @@ const jokes = [
 		explanation: ""
 	},
 	{
-		date: "2026-11-",
-		setup: "",
-		punchline: "",
-		explanation: ""
+		date: "2026-12-07",
+		setup: "Why won't you ever see an elephant hiding in a tree?",
+		punchline: "Because they're very good at it.",
+		explanation: " Instead of explaining why they can't hide, the punchline humorously suggests that you never see them because they're actually excellent at hiding."
 	},
 	{
-		date: "2026-11-",
-		setup: "",
-		punchline: "",
-		explanation: ""
+		date: "2026-12-04",
+		setup: "Where does MABE get all his dad jokes?",
+		punchline: "From the dadabase.",
+		explanation: "This is a pun on 'database'. Replacing 'data' with 'dad' creates 'dadabase', an imaginary place where an endless supply of dad jokes is stored and retrieved."
 	},
 	{
-		date: "2026-11-",
-		setup: "",
-		punchline: "",
-		explanation: ""
+		date: "2026-12-03",
+		setup: "How do you win hide-and-seek in the dessert?",
+		punchline: "With camelflage.",
+		explanation: "'Camelflage' is a play on words with camel - typically found in desserts - and camouflage - which will help in playing hide-and-seek."
 	},
 	{
 		date: "2026-12-02",
