@@ -43,9 +43,9 @@ const jokes = [
 	},
 	{
 		date: "2026-12-03",
-		setup: "How do you win hide-and-seek in the dessert?",
+		setup: "How can you win hide-and-seek in the desert?",
 		punchline: "With camelflage.",
-		explanation: "'Camelflage' is a play on words with camel - typically found in desserts - and camouflage - which will help in playing hide-and-seek."
+		explanation: "'Camelflage' is a play on words with camel - typically found in deserts - and camouflage - which will help in playing hide-and-seek."
 	},
 	{
 		date: "2026-12-02",
