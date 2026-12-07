@@ -1,33 +1,33 @@
 const jokes = [
 	{
-		date: "2026-12-08",
+		date: "2026-12-11",
 		setup: "Out of jokes again!",
 		punchline: ":(",
 		explanation: "Sad."
 	},
 	{
-		date: "2026-11-",
+		date: "2026-12-11",
 		setup: "",
 		punchline: "",
 		explanation: ""
 	},
 	{
-		date: "2026-11-",
-		setup: "",
-		punchline: "",
-		explanation: ""
+		date: "2026-12-10",
+		setup: "Why did the Mexican take anti-anxiety medication?",
+		punchline: "For Hispanic attacks.",
+		explanation: "A pun on the word 'Hispanic', a term used to describe Spanish-speaking people like Mexicans, and 'his panic attacks' - what he needs the anti-anxiety medication for."
 	},
 	{
-		date: "2026-11-",
-		setup: "",
-		punchline: "",
-		explanation: ""
+		date: "2026-12-09",
+		setup: "What do you call a snake that's approximately 3.14 meters long?",
+		punchline: "A Pi-thon.",
+		explanation: "A play on words combining a python and the imaginary number Pi, which approximately equals 3.14."
 	},
 	{
-		date: "2026-11-",
-		setup: "",
-		punchline: "",
-		explanation: ""
+		date: "2026-12-08",
+		setup: "What kind of people have the best eyesight?",
+		punchline: "Alcoholics. They don't need glasses, they drink straight from the bottle.",
+		explanation: "A pun on 'eye-glasses' needed to see better and a 'glass to drink from'."
 	},
 	{
 		date: "2026-12-07",
