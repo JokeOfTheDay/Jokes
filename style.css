@@ -224,6 +224,31 @@ header {
 	border-radius: 0;
 }
 
+#more-parts .part {
+	margin-top: 1.5rem;
+}
+
+.part-setup {
+	text-align: center;
+	margin: 0 auto 1.5rem;
+	max-width: 600px;
+	font-size: clamp(1.35rem, 4vw, 2rem);
+	line-height: 1.45;
+	font-weight: 650;
+}
+
+.part-reveal {
+	cursor: pointer;
+	color: #e67e22;
+}
+
+.part-punchline {
+	color: #e67e22;
+	font-size: clamp(1.35rem, 4vw, 2rem);
+	line-height: 1.45;
+	font-weight: 650;
+}
+
 #punchline-reveal {
 	cursor: pointer;
 	color: #e67e22;

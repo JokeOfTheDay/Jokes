@@ -4,6 +4,7 @@
 const setupElement = document.getElementById("setup");
 const punchlineElement = document.getElementById("punchline");
 const punchlineReveal = document.getElementById("punchline-reveal");
+const morePartsElement = document.getElementById("more-parts");
 
 // Explain
 const explanationElement = document.getElementById("explanation");
@@ -199,6 +200,7 @@ function showJoke(index) {
 
 		explanationElement.textContent = joke.explanation;
 		dateElement.textContent = formatDate(new Date(`${joke.date}T12:00:00`));
+		morePartsElement.innerHTML = "";
 		punchlineReveal.classList.remove("hidden");
 		punchlineElement.classList.add("hidden");
 		explanationBox.classList.add("hidden");
@@ -253,9 +255,52 @@ punchlineReveal.addEventListener("click", () => {
 	} else {
 		punchlineReveal.classList.add("hidden");
 		punchlineElement.classList.remove("hidden");
-		explanationBox.classList.remove("hidden");
+		if (joke.parts && joke.parts.length > 0) {
+			showNextPart(0);
+		} else {
+			explanationBox.classList.remove("hidden");
+		}
 	}
 });
+
+// Multi-part jokes: `parts: [{ setup, punchline }, ...]` follow the first punchline.
+// Show part `i`'s setup plus a clickable prompt; clicking it reveals that part's
+// punchline and moves on to the next part (or the explanation after the last one).
+function showNextPart(i) {
+	const joke = availableJokes[currentIndex];
+	const part = joke.parts[i];
+
+	const wrapper = document.createElement("div");
+	wrapper.className = "part";
+
+	const setup = document.createElement("p");
+	setup.className = "part-setup";
+	setup.textContent = part.setup;
+
+	const box = document.createElement("div");
+	box.className = "joke-box";
+
+	const reveal = document.createElement("p");
+	reveal.className = "part-reveal";
+	reveal.textContent = "Click here";
+
+	box.append(reveal);
+	wrapper.append(setup, box);
+	morePartsElement.append(wrapper);
+
+	reveal.addEventListener("click", () => {
+		const punchline = document.createElement("div");
+		punchline.className = "part-punchline";
+		punchline.textContent = part.punchline;
+		reveal.replaceWith(punchline);
+
+		if (i + 1 < joke.parts.length) {
+			showNextPart(i + 1);
+		} else {
+			explanationBox.classList.remove("hidden");
+		}
+	});
+}
 
 // Reveal the explanation text
 explanationReveal.addEventListener("click", () => {
@@ -524,6 +569,9 @@ function runSearch() {
 	const matches = (joke) =>
 		(joke.setup && joke.setup.toLowerCase().includes(term)) ||
 		(joke.punchline && joke.punchline.toLowerCase().includes(term)) ||
+		(joke.parts && joke.parts.some(p =>
+			(p.setup && p.setup.toLowerCase().includes(term)) ||
+			(p.punchline && p.punchline.toLowerCase().includes(term)))) ||
 		(joke.explanation && joke.explanation.toLowerCase().includes(term));
 
 	let foundIndex = -1;
