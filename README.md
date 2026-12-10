@@ -23,6 +23,23 @@ Open `jokes-data` and add an entry like:
 
 The date must use `YYYY-MM-DD`.
 
+### Multi-part jokes
+
+Add a `parts` array. After the first punchline is clicked, each part's setup is shown with a new "Click here" to reveal its punchline, and so on. The explanation appears after the last part.
+
+```js
+{
+    date: "2026-08-21",
+    setup: "First setup?",
+    punchline: "First punchline.",
+    parts: [
+        { setup: "Second setup?", punchline: "Second punchline." },
+        { setup: "Third setup?", punchline: "Final punchline." }
+    ],
+    explanation: "..."
+}
+```
+
 ## Publishing with GitHub Pages
 
 1. Create a GitHub repository named `YOURUSERNAME.github.io`.
