@@ -1,15 +1,64 @@
 const jokes = [
 	{
-		date: "2026-12-11",
+		date: "2026-12-18",
 		setup: "Out of jokes again!",
 		punchline: ":(",
 		explanation: "Sad."
 	},
 	{
-		date: "2026-12-11",
+		date: "2026-12-",
 		setup: "",
 		punchline: "",
 		explanation: ""
+	},
+	{
+		date: "2026-12-",
+		setup: "",
+		punchline: "",
+		explanation: ""
+	},
+	{
+		date: "2026-12-",
+		setup: "",
+		punchline: "",
+		explanation: ""
+	},
+	{
+		date: "2026-12-17",
+		setup: "What's the best way to have a good day at work?",
+		punchline: "Go home.",
+		explanation: "The setup expects a tip for improving your workday, but the punchline says the best workday is the one where you're not at work at all."
+	},
+	{
+		date: "2026-12-16",
+		setup: "What's a Freudian slip?",
+		punchline: "It's when you say one thing, but mean a mother.",
+		explanation: "A Freudian slip is a verbal mistake that supposedly reveals a hidden thought, and Freud tied many of those thoughts to the mother. The joke swaps 'another' for 'a mother', which turns the slip into an example of itself."
+	},
+	{
+		date: "2026-12-15",
+		setup: "(multipart joke :p ) You're flying in a plane transporting 500 bricks. You throw a brick out the window. How many bricks are you left with?",
+		punchline: "499",
+		parts: [
+			{ setup: "How do you get an elephant into a fridge?", punchline: "Open the door, put the elephant in, close the door." },
+			{ setup: "How do you get a giraffe into a fridge?", punchline: "Open the door, take the elephant out, put the giraffe in, close the door." },
+			{ setup: "The Lion King is throwing a birthday party. All animals are invited, but one animal never showed up, which one?", punchline: "The giraffe, he was still in the fridge." },
+			{ setup: "An old lady needs to swim across a river infested with bloodthirsty crocodiles. She manages to swim across without getting killed. How come?", punchline: "The crocodiles were all at the Lion Kind's party." },
+			{ setup: "But when she gets out of the water, she does end up getting killed. How come?", punchline: "She gets hit in the head by a falling brick." },
+		],
+		explanation: "A chain of riddles where every question tricks you into overthinking it. The brick question has nothing to do with the plane's cargo or the throw, so the answer is just 500 - 1 = 499. The later parts only work if you remember the earlier answers: the giraffe is still in the fridge, the crocodiles are at the party, and the brick from the first riddle ends up falling on the old lady."
+	},
+	{
+		date: "2026-12-14",
+		setup: "How come diarrhea is hereditary?",
+		punchline: "Because it runs in your jeans.",
+		explanation: "A pun on 'jeans' and 'genes'. Hereditary traits are passed down through your genes, and diarrhea 'runs' (flows quickly), so it 'runs in your jeans'."
+	},
+	{
+		date: "2026-12-11",
+		setup: "Why shouldn't you pour boiling water to unfreeze windows?",
+		punchline: "Because water can really mess up your computer.",
+		explanation: "A pun on 'windows' as the glass panes in your car or house and 'Windows' the operating system. The expected answer is about the glass cracking, but the punchline treats the windows as the computer software."
 	},
 	{
 		date: "2026-12-10",
